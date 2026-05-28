@@ -8,7 +8,6 @@ export class Post {
     this.onOpenProfile = onOpenProfile;
     this.onCommentsToggle = onCommentsToggle;
     this.commentsOpen = false;
-    this.likeModalOpen = false;
     this.element = null;
     this.unsubscribe = subscribe(() => this.updateUI());
   }
@@ -58,19 +57,22 @@ export class Post {
       likeBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         toggleLike(this.post.id);
-        showToast(likesData.likedByCurrent ? 'Лайк убран' : 'Лайк поставлен');
+      });
+    }
+
+    const likeBtnForModal = container.querySelector('.like-btn');
+    if (likeBtnForModal) {
+      likeBtnForModal.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        this.showLikeModal(container);
       });
       
-      likeBtn.addEventListener('dblclick', (e) => {
+      likeBtnForModal.addEventListener('dblclick', (e) => {
         e.stopPropagation();
         this.showLikeModal(container);
       });
     }
-
-    likeBtn.addEventListener('contextmenu', (e) => {
-      e.preventDefault();
-      this.showLikeModal(container);
-    });
 
     const commentToggle = container.querySelector('.comment-toggle-btn');
     commentToggle.addEventListener('click', (e) => {
@@ -99,7 +101,6 @@ export class Post {
   showLikeModal(container) {
     const likeDetails = getLikeDetails(this.post.id);
     if (likeDetails.length === 0) {
-      showToast('Нет лайков');
       return;
     }
     
@@ -183,7 +184,6 @@ export class Post {
           this.renderComments(container);
           const countSpan = container.querySelector('.comments-count');
           if (countSpan) countSpan.textContent = getComments(this.post.id).length;
-          showToast('Комментарий добавлен');
         });
         formContainer.appendChild(commentForm.render());
       } else {
@@ -195,7 +195,6 @@ export class Post {
   updateUI() {
     if (!this.element) return;
     const likesData = getLikes(this.post.id);
-    this.likesData = likesData;
     const likeBtn = this.element.querySelector('.like-btn');
     const likeCountSpan = this.element.querySelector('.likes-count');
     if (likeBtn) {

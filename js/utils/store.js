@@ -272,7 +272,14 @@ export function addComment(postId, commentText, authorName, authorAvatar = null,
   return true;
 }
 
-export function getLikes(postId) { return likes[postId] || { count: 0, likedByCurrent: false }; }
+export function getLikes(postId) {
+  const allLikes = likes[postId] || { count: 0, likedByCurrent: false };
+  if (currentUser) {
+    const hasLiked = likeDetails[postId] ? likeDetails[postId].some(l => l.userId === currentUser.id) : false;
+    return { count: allLikes.count, likedByCurrent: hasLiked };
+  }
+  return { count: allLikes.count, likedByCurrent: false };
+}
 
 export function getLikeDetails(postId) {
   return likeDetails[postId] || [];
@@ -280,21 +287,24 @@ export function getLikeDetails(postId) {
 
 export function toggleLike(postId) {
   if (!currentUser) return false;
-  const current = getLikes(postId);
-  const newLiked = !current.likedByCurrent;
-  const newCount = newLiked ? current.count + 1 : current.count - 1;
-  likes[postId] = { count: newCount, likedByCurrent: newLiked };
   
   if (!likeDetails[postId]) likeDetails[postId] = [];
-  if (newLiked) {
+  
+  const hasLiked = likeDetails[postId].some(l => l.userId === currentUser.id);
+  
+  if (hasLiked) {
+    likeDetails[postId] = likeDetails[postId].filter(l => l.userId !== currentUser.id);
+    if (!likes[postId]) likes[postId] = { count: 0 };
+    likes[postId].count = Math.max(0, (likes[postId].count || 0) - 1);
+  } else {
     likeDetails[postId].push({
       userId: currentUser.id,
       userName: currentUser.name,
       userAvatar: currentUser.avatar,
       timestamp: new Date().toISOString()
     });
-  } else {
-    likeDetails[postId] = likeDetails[postId].filter(l => l.userId !== currentUser.id);
+    if (!likes[postId]) likes[postId] = { count: 0 };
+    likes[postId].count = (likes[postId].count || 0) + 1;
   }
   
   notify();
@@ -346,7 +356,7 @@ export function initSeedPosts() {
   if (seedPosts.length > 0) {
     posts = [...posts, ...seedPosts];
     seedPosts.forEach(post => { 
-      if (!likes[post.id]) likes[post.id] = { count: Math.floor(Math.random() * 25), likedByCurrent: false }; 
+      if (!likes[post.id]) likes[post.id] = { count: 0 };
       if (!likeDetails[post.id]) likeDetails[post.id] = [];
     });
     notify();
