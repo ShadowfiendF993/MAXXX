@@ -33,10 +33,12 @@ async function init() {
       setUsers(usersFromApi);
     } else {
       const localUsersList = getLocalUsers();
+      const uniqueIds = new Set(usersFromApi.map(u => u.id));
       const mergedUsers = [...usersFromApi];
       localUsersList.forEach(localUser => {
-        if (!mergedUsers.some(u => u.id === localUser.id)) {
+        if (!uniqueIds.has(localUser.id)) {
           mergedUsers.push(localUser);
+          uniqueIds.add(localUser.id);
         }
       });
       setUsers(mergedUsers);
