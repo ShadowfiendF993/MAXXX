@@ -340,10 +340,8 @@ export function initSeedPosts() {
     const user = allUsers[i % allUsers.length];
     if (!user) continue;
     const date = new Date();
-    date.setDate(date.getDate() - Math.floor(Math.random() * 14));
-    const hours = Math.floor(Math.random() * 24);
-    const minutes = Math.floor(Math.random() * 60);
-    date.setHours(hours, minutes, 0, 0);
+    const daysAgo = Math.floor(Math.random() * 14) + 1;
+    date.setDate(date.getDate() - daysAgo);
     seedPosts.push({ 
       id: 1000 + i, 
       userId: user.id, 
