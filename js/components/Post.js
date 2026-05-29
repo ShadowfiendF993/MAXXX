@@ -1,5 +1,5 @@
-import { formatDate, getUserById, getInitials } from '../utils/utils.js';
-import { getUsers, getCurrentUser, toggleLike, getLikes, getLikeDetails, addComment, getComments, subscribe } from '../utils/store.js';
+import { formatDate, getUserById, getInitials } from '../data/utils.js';
+import { getUsers, getCurrentUser, toggleLike, getLikes, getLikeDetails, addComment, getComments, subscribe } from '../data/store.js';
 import { CommentForm } from './CommentForm.js';
 
 export class Post {

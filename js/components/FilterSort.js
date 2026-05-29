@@ -1,4 +1,4 @@
-import { subscribe } from '../utils/store.js';
+import { subscribe } from '../data/store.js';
 
 export class FilterSort {
   constructor(onFilterSortChange) {

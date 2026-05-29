@@ -1,4 +1,4 @@
-import { getCurrentUser } from '../utils/store.js';
+import { getCurrentUser } from '../data/store.js';
 import { AuthModal } from './AuthModal.js';
 import { AvatarMenu } from './AvatarMenu.js';
 

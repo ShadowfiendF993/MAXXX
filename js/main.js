@@ -1,10 +1,10 @@
-import { fetchUsers } from './utils/api.js';
-import { setUsers, setCurrentView, getCurrentView, getSelectedUserId, initSeedPosts, subscribe, getCurrentUser, loadFromLocalStorage, getPosts, getUsers, getLocalUsers } from './utils/store.js';
-import { Feed } from './components/Feed.js';
-import { Profile } from './components/Profile.js';
+import { fetchUsers } from './data/api.js';
+import { setUsers, setCurrentView, getCurrentView, getSelectedUserId, initSeedPosts, subscribe, getCurrentUser, loadFromLocalStorage, getPosts, getUsers, getLocalUsers } from './data/store.js';
+import { Feed } from './pages/Feed.js';
+import { Profile } from './pages/Profile.js';
+import { SearchUsers } from './pages/SearchUsers.js';
 import { Header } from './components/Header.js';
 import { Footer } from './components/Footer.js';
-import { SearchUsers } from './components/SearchUsers.js';
 import { MobileFilter } from './components/MobileFilter.js';
 
 let currentFeed = null;

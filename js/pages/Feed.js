@@ -1,6 +1,6 @@
-import { getVisiblePosts, getUsers, subscribe } from '../utils/store.js';
-import { Post } from './Post.js';
-import { FilterSort } from './FilterSort.js';
+import { getVisiblePosts, getUsers, subscribe } from '../data/store.js';
+import { Post } from '../components/Post.js';
+import { FilterSort } from '../components/FilterSort.js';
 
 export class Feed {
   constructor(onOpenProfile) {

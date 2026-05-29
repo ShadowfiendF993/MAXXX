@@ -1,4 +1,4 @@
-import { getCurrentUser, addPost } from '../utils/store.js';
+import { getCurrentUser, addPost } from '../data/store.js';
 
 export class PostForm {
   constructor(onPostCreated) {

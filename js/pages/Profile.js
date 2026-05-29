@@ -1,6 +1,6 @@
-import { getUsers, getCurrentUser, getPostsForUser, getSelectedUserId, followUser, unfollowUser, isFollowing, updateUserProfile, togglePrivacy, getFollowers, getFollowing, getFollowersCount, getFollowingCount, canViewFollowers, canViewFollowing } from '../utils/store.js';
-import { getInitials } from '../utils/utils.js';
-import { Post } from './Post.js';
+import { getUsers, getCurrentUser, getPostsForUser, getSelectedUserId, followUser, unfollowUser, isFollowing, updateUserProfile, togglePrivacy, getFollowers, getFollowing, getFollowersCount, getFollowingCount, canViewFollowers, canViewFollowing } from '../data/store.js';
+import { getInitials } from '../data/utils.js';
+import { Post } from '../components/Post.js';
 
 export class Profile {
   constructor(onBack, onOpenProfile) {

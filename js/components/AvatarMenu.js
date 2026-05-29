@@ -1,4 +1,4 @@
-import { logoutUser } from '../utils/store.js';
+import { logoutUser } from '../data/store.js';
 
 export class AvatarMenu {
   constructor(user, onAuthChange, onNavigate) {

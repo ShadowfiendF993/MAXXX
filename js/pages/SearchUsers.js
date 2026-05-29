@@ -1,5 +1,5 @@
-import { getUsers, getCurrentUser, followUser, unfollowUser, isFollowing } from '../utils/store.js';
-import { getInitials } from '../utils/utils.js';
+import { getUsers, getCurrentUser, followUser, unfollowUser, isFollowing } from '../data/store.js';
+import { getInitials } from '../data/utils.js';
 
 export class SearchUsers {
   constructor(onClose, onOpenProfile) {

@@ -1,4 +1,4 @@
-import { registerUser, loginUser } from '../utils/store.js';
+import { registerUser, loginUser } from '../data/store.js';
 
 export class AuthModal {
   constructor(onSuccess) {
