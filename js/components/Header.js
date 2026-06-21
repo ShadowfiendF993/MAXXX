@@ -1,6 +1,6 @@
-import { getCurrentUser } from '../data/store.js';
-import { AuthModal } from './AuthModal.js';
-import { AvatarMenu } from './AvatarMenu.js';
+import { getCurrentUser, getUnreadCount } from '../data/store.js';
+import { AuthModal } from '../components/AuthModal.js';
+import { AvatarMenu } from '../components/AvatarMenu.js';
 
 export class Header {
   constructor(onMobileFilterClick, onAuthChange, onNavigate) {
@@ -20,6 +20,10 @@ export class Header {
         <div class="header-actions">
           <button id="themeToggleBtn" class="theme-toggle">
             <i class="fas fa-moon"></i> <span>Тема</span>
+          </button>
+          <button id="notificationsBtn" class="theme-toggle notifications-btn">
+            <i class="fas fa-bell"></i>
+            <span class="notif-badge" id="notifBadge" style="display:none;">0</span>
           </button>
           <button id="searchUsersBtn" class="theme-toggle">
             <i class="fas fa-search"></i> <span>Поиск</span>
@@ -58,16 +62,41 @@ export class Header {
       if (this.onNavigate) this.onNavigate('search');
     });
 
+    const notifBtn = this.element.querySelector('#notificationsBtn');
+    notifBtn.addEventListener('click', () => {
+      if (this.onNavigate) this.onNavigate('notifications');
+    });
+
+    this.updateBadge();
+
     return this.element;
+  }
+
+  updateBadge() {
+    const currentUser = getCurrentUser();
+    const badge = this.element?.querySelector('#notifBadge');
+    if (!badge) return;
+    if (currentUser) {
+      const count = getUnreadCount(currentUser.id);
+      if (count > 0) {
+        badge.textContent = count > 9 ? '9+' : count;
+        badge.style.display = 'inline-block';
+      } else {
+        badge.style.display = 'none';
+      }
+    } else {
+      badge.style.display = 'none';
+    }
   }
 
   updateAuthSection(container, user) {
     if (user) {
-      const avatarInitials = (user.name || user.username).slice(0,2).toUpperCase();
+      const avatarInitials = (user.name || user.username).slice(0, 2).toUpperCase();
       const avatarUrl = user.avatar || null;
+      const avatarStyle = avatarUrl ? `background-image: url(${avatarUrl}); background-size: cover; background-position: center;` : '';
       container.innerHTML = `
         <div class="avatar-menu-trigger">
-          <div class="avatar-small" style="background-image: url(${avatarUrl}); background-size: cover; background-position: center;">
+          <div class="avatar-small" style="${avatarStyle}">
             ${!avatarUrl ? avatarInitials : ''}
           </div>
         </div>
@@ -95,5 +124,6 @@ export class Header {
   update() {
     const authSection = this.element?.querySelector('#authSection');
     if (authSection) this.updateAuthSection(authSection, getCurrentUser());
+    this.updateBadge();
   }
 }

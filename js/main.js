@@ -2,14 +2,16 @@ import { fetchUsers } from './data/api.js';
 import { setUsers, setCurrentView, getCurrentView, getSelectedUserId, initSeedPosts, subscribe, getCurrentUser, loadFromLocalStorage, getPosts, getUsers, getLocalUsers } from './data/store.js';
 import { Feed } from './pages/Feed.js';
 import { Profile } from './pages/Profile.js';
-import { SearchUsers } from './pages/SearchUsers.js';
 import { Header } from './components/Header.js';
 import { Footer } from './components/Footer.js';
+import { SearchUsers } from './pages/SearchUsers.js';
+import { Notifications } from './pages/Notifications.js';
 import { MobileFilter } from './components/MobileFilter.js';
 
 let currentFeed = null;
 let currentProfile = null;
 let currentSearch = null;
+let currentNotifications = null;
 let headerComponent = null;
 let mobileFilter = null;
 const mainContainer = document.getElementById('main-content');
@@ -25,9 +27,9 @@ async function init() {
   showLoading(true);
   try {
     loadFromLocalStorage();
-    
+
     const usersFromApi = await fetchUsers();
-    
+
     const existingUsers = getUsers();
     if (existingUsers.length === 0) {
       setUsers(usersFromApi);
@@ -43,12 +45,12 @@ async function init() {
       });
       setUsers(mergedUsers);
     }
-    
+
     const currentPosts = getPosts();
     if (!currentPosts || currentPosts.length === 0) {
       initSeedPosts();
     }
-    
+
     renderHeaderAndFooter();
     setupMobileFilter();
     renderCurrentView();
@@ -58,7 +60,7 @@ async function init() {
       if (headerComponent) headerComponent.update();
       renderCurrentView();
     });
-    
+
     isInitialized = true;
   } catch (error) {
     console.error('Init error:', error);
@@ -76,7 +78,7 @@ function renderHeaderAndFooter() {
   }, () => window.dispatchEvent(new Event('auth-change')), navigateTo);
   const headerElement = headerComponent.render();
   document.getElementById('app').insertBefore(headerElement, document.getElementById('app').firstChild);
-  
+
   const oldFooter = document.querySelector('.main-footer');
   if (oldFooter) oldFooter.remove();
   const footer = new Footer();
@@ -98,11 +100,11 @@ function setupMobileFilter() {
       mobileMenuOverlay
     );
     mobileFilter.render(menuContent);
-    
+
     closeMobileMenu.addEventListener('click', () => {
       mobileFilter.close();
     });
-    
+
     mobileMenuOverlay.addEventListener('click', () => {
       mobileFilter.close();
     });
@@ -120,10 +122,12 @@ function renderCurrentView() {
     currentFeed.render(mainContainer);
     currentProfile = null;
     currentSearch = null;
+    currentNotifications = null;
   } else if (view === 'profile') {
     if (!currentProfile) currentProfile = new Profile(goBackToFeed, openProfile);
     currentProfile.render(mainContainer);
     currentSearch = null;
+    currentNotifications = null;
   } else if (view === 'search') {
     if (!currentSearch) {
       currentSearch = new SearchUsers(() => {
@@ -132,6 +136,14 @@ function renderCurrentView() {
       }, openProfile);
     }
     currentSearch.render(mainContainer);
+    currentNotifications = null;
+  } else if (view === 'notifications') {
+    if (!currentNotifications) {
+      currentNotifications = new Notifications(goBackToFeed, openProfile);
+    }
+    currentNotifications.render(mainContainer);
+    currentProfile = null;
+    currentSearch = null;
   }
 }
 
@@ -186,6 +198,7 @@ subscribe(() => {
   if (isInitialized) {
     if (getCurrentView() === 'profile' && currentProfile) currentProfile.render(mainContainer);
     else if (getCurrentView() === 'feed' && currentFeed) currentFeed.renderFeed();
+    if (headerComponent) headerComponent.update();
   }
 });
 

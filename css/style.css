@@ -1213,6 +1213,360 @@ select.error {
   color: var(--text-secondary);
 }
 
+.notifications-view {
+  padding: 16px;
+}
+
+.notifications-view h2 {
+  margin-bottom: 16px;
+}
+
+.mark-all-read-btn {
+  background: none;
+  border: 1px solid var(--accent);
+  border-radius: 40px;
+  padding: 6px 16px;
+  cursor: pointer;
+  color: var(--accent);
+  font-size: 0.8rem;
+  margin-bottom: 16px;
+}
+
+.notifications-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.notification-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.notification-item.unread {
+  border-left: 4px solid var(--accent);
+}
+
+.notification-item:hover {
+  background-color: var(--border);
+}
+
+.notification-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: bold;
+  background-size: cover;
+  background-position: center;
+  flex-shrink: 0;
+}
+
+.notification-content {
+  flex: 1;
+}
+
+.notification-text {
+  font-size: 0.9rem;
+}
+
+.notification-date {
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.notification-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.notification-actions button {
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 4px 12px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+
+.notification-actions button:last-child {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+}
+
+.notification-post-link {
+  color: var(--accent);
+  font-size: 0.8rem;
+  cursor: pointer;
+  margin-top: 4px;
+}
+
+.no-notifications {
+  text-align: center;
+  padding: 40px;
+  color: var(--text-secondary);
+}
+
+.notifications-btn {
+  position: relative;
+}
+
+.notif-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  background: var(--accent);
+  color: white;
+  border-radius: 50%;
+  padding: 2px 6px;
+  font-size: 0.7rem;
+  min-width: 20px;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.follow-requests-block {
+  margin-top: 16px;
+  padding: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.follow-request-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.request-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: bold;
+  background-size: cover;
+  background-position: center;
+  flex-shrink: 0;
+}
+
+.request-info {
+  flex: 1;
+}
+
+.request-name {
+  font-weight: 600;
+}
+
+.post-modal .modal-content {
+  max-width: 600px;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.post-modal .post-card {
+  border: none;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  max-height: 80vh;
+  overflow-y: auto;
+}
+.request-username {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.notifications-view {
+  padding: 16px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.notifications-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.notification-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  transition: background 0.2s;
+  word-break: break-word;
+  overflow-wrap: break-word;
+}
+
+.notification-item.unread {
+  border-left: 4px solid var(--accent);
+}
+
+.notification-item:hover {
+  background-color: var(--border);
+}
+
+.notification-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: bold;
+  background-size: cover;
+  background-position: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.notification-avatar:hover {
+  opacity: 0.8;
+}
+
+.notification-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.notification-text {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  margin-bottom: 6px;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.notification-date {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.notification-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.notification-actions button {
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 6px 16px;
+  border-radius: 30px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: background 0.2s;
+}
+
+.notification-actions button:last-child {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+}
+
+.notification-actions button:hover {
+  opacity: 0.85;
+}
+
+.no-notifications {
+  text-align: center;
+  padding: 40px;
+  color: var(--text-secondary);
+  font-size: 1.1rem;
+}
+
+.notifications-btn {
+  position: relative;
+}
+
+.notif-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  background: var(--accent);
+  color: white;
+  border-radius: 50%;
+  padding: 2px 6px;
+  font-size: 0.7rem;
+  min-width: 20px;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.mark-all-read-btn {
+  background: none;
+  border: 1px solid var(--accent);
+  border-radius: 40px;
+  padding: 8px 18px;
+  cursor: pointer;
+  color: var(--accent);
+  font-size: 0.9rem;
+  margin-bottom: 20px;
+  transition: background 0.2s;
+}
+
+.mark-all-read-btn:hover {
+  background: var(--accent);
+  color: white;
+}
+
+.request-actions button {
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 4px 12px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  margin-left: 4px;
+}
+
+.request-actions button:last-child {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+}
+
+.follow-btn.pending {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  cursor: default;
+}
+
+.private-badge {
+  font-size: 0.7rem;
+  color: var(--accent);
+  margin-top: 2px;
+}
+
 @media (max-width: 1023px) {
   .post-form-card {
     display: none;

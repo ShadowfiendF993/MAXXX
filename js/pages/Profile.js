@@ -1,4 +1,4 @@
-import { getUsers, getCurrentUser, getPostsForUser, getSelectedUserId, followUser, unfollowUser, isFollowing, updateUserProfile, togglePrivacy, getFollowers, getFollowing, getFollowersCount, getFollowingCount, canViewFollowers, canViewFollowing } from '../data/store.js';
+import { getUsers, getCurrentUser, getPostsForUser, getSelectedUserId, followUser, unfollowUser, isFollowing, updateUserProfile, togglePrivacy, getFollowers, getFollowing, getFollowersCount, getFollowingCount, canViewFollowers, canViewFollowing, getPendingFollowRequests, acceptFollowRequest, rejectFollowRequest, isFollowAccepted } from '../data/store.js';
 import { getInitials } from '../data/utils.js';
 import { Post } from '../components/Post.js';
 
@@ -17,6 +17,8 @@ export class Profile {
     const isOwner = currentUser && currentUser.id === userId;
     const isPrivate = user && user.isPrivate;
     const isSubscribed = currentUser ? isFollowing(currentUser.id, userId) : false;
+    const hasPendingRequest = currentUser ? getPendingFollowRequests(userId).some(r => r.followerId === currentUser.id) : false;
+    const isFollowAcceptedFlag = currentUser ? isFollowAccepted(currentUser.id, userId) : false;
 
     if (!user) {
       container.innerHTML = '<div>Пользователь не найден</div><button class="back-btn">Назад</button>';
@@ -24,28 +26,42 @@ export class Profile {
       return;
     }
 
-    if (isPrivate && !isOwner && !isSubscribed) {
-      container.innerHTML = `
-        <button class="back-btn"><i class="fas fa-arrow-left"></i> Назад</button>
-        <div class="profile-header" style="text-align:center; padding:40px;">
-          <div class="profile-avatar" style="background-image: url(${user.avatar}); background-size: cover; background-position: center;">
-            ${!user.avatar ? getInitials(user.name) : ''}
+    if (isPrivate && !isOwner) {
+      if (hasPendingRequest) {
+        container.innerHTML = `
+          <button class="back-btn"><i class="fas fa-arrow-left"></i> Назад</button>
+          <div class="profile-header" style="text-align:center; padding:40px;">
+            <div class="profile-avatar" style="background-image: url(${user.avatar}); background-size: cover; background-position: center;">
+              ${!user.avatar ? getInitials(user.name) : ''}
+            </div>
+            <h2>${user.name}</h2>
+            <p>Запрос на подписку отправлен. Ожидайте подтверждения.</p>
           </div>
-          <h2>${user.name}</h2>
-          <p>Этот аккаунт приватный. Подпишитесь, чтобы увидеть посты.</p>
-          ${currentUser ? `<button id="subscribeBtn" class="btn-primary">Подписаться</button>` : ''}
-        </div>
-      `;
-      if (currentUser) {
-        const subBtn = container.querySelector('#subscribeBtn');
-        subBtn.addEventListener('click', () => {
-          followUser(currentUser.id, userId);
-          showToast(`Вы подписались на ${user.name}`);
-          this.render(container);
-        });
+        `;
+        container.querySelector('.back-btn')?.addEventListener('click', () => this.onBack());
+        return;
+      } else if (!isFollowAcceptedFlag && !hasPendingRequest) {
+        container.innerHTML = `
+          <button class="back-btn"><i class="fas fa-arrow-left"></i> Назад</button>
+          <div class="profile-header" style="text-align:center; padding:40px;">
+            <div class="profile-avatar" style="background-image: url(${user.avatar}); background-size: cover; background-position: center;">
+              ${!user.avatar ? getInitials(user.name) : ''}
+            </div>
+            <h2>${user.name}</h2>
+            <p>Этот аккаунт приватный. Подпишитесь, чтобы увидеть посты.</p>
+            ${currentUser ? `<button id="subscribeBtn" class="btn-primary">Подписаться</button>` : ''}
+          </div>
+        `;
+        if (currentUser) {
+          const subBtn = container.querySelector('#subscribeBtn');
+          subBtn.addEventListener('click', () => {
+            followUser(currentUser.id, userId);
+            this.render(container);
+          });
+        }
+        container.querySelector('.back-btn')?.addEventListener('click', () => this.onBack());
+        return;
       }
-      container.querySelector('.back-btn')?.addEventListener('click', () => this.onBack());
-      return;
     }
 
     const userPosts = getPostsForUser(currentUser, userId);
@@ -54,11 +70,11 @@ export class Profile {
     const followingCount = getFollowingCount(userId);
     const canViewFol = canViewFollowers(user, currentUser);
     const canViewFoling = canViewFollowing(user, currentUser);
-    
+
     const showPhone = isOwner || (user.showPhone !== false);
     const showEmail = isOwner || (user.showEmail !== false);
     const showCity = isOwner || (user.showCity !== false);
-    
+
     const profileDiv = document.createElement('div');
     profileDiv.className = 'profile-view';
     profileDiv.innerHTML = `
@@ -97,7 +113,7 @@ export class Profile {
         this.showUsersList('Подписчики', getFollowers(userId));
       });
     }
-    
+
     if (canViewFoling) {
       const followingStat = profileDiv.querySelector('#followingStat');
       followingStat.addEventListener('click', () => {
@@ -110,10 +126,8 @@ export class Profile {
       followBtn.addEventListener('click', () => {
         if (isSubscribed) {
           unfollowUser(currentUser.id, userId);
-          showToast(`Вы отписались от ${user.name}`);
         } else {
           followUser(currentUser.id, userId);
-          showToast(`Вы подписались на ${user.name}`);
         }
         this.render(container);
       });
@@ -204,7 +218,7 @@ export class Profile {
           </div>
         `;
         document.body.appendChild(modal);
-        
+
         const closeBtn = modal.querySelector('.modal-close');
         const cancelBtn = modal.querySelector('#cancelModalBtn');
         const saveBtn = modal.querySelector('#saveProfileBtn');
@@ -226,27 +240,57 @@ export class Profile {
 
         const validatePhone = (phone) => {
           if (!phone || phone.trim() === '') return true;
-          const digits = phone.replace(/[^\d]/g, '');
-          if (digits.length === 0) return true;
+          let raw = phone.trim();
+          let cleaned = raw.replace(/[^\d+]/g, '');
+          if (cleaned.startsWith('+')) {
+            cleaned = cleaned.substring(1);
+          }
+          let digits = cleaned.replace(/\D/g, '');
           if (digits.length !== 11) return false;
-          const firstDigit = digits[0];
-          if (firstDigit !== '7' && firstDigit !== '8') return false;
+          if (digits[0] === '8') {
+            digits = '7' + digits.substring(1);
+          }
+          if (digits[0] !== '7' || digits[1] !== '9') return false;
           return true;
         };
 
         const formatPhoneForDisplay = (phone) => {
           if (!phone) return '';
-          const digits = phone.replace(/[^\d]/g, '');
-          if (digits.length === 11) {
-            return `+${digits[0]} (${digits.slice(1, 4)}) ${digits.slice(4, 7)}-${digits.slice(7, 9)}-${digits.slice(9, 11)}`;
+          let digits = phone.replace(/[^\d+]/g, '');
+          if (digits.startsWith('+')) {
+            digits = digits.substring(1);
           }
-          return phone;
+          digits = digits.replace(/\D/g, '');
+          if (digits.length === 0) return '';
+          if (digits.length === 11) {
+            let first = digits[0];
+            if (first === '8') first = '7';
+            const rest = digits.substring(1);
+            return `+${first} (${rest.slice(0,3)}) ${rest.slice(3,6)}-${rest.slice(6,8)}-${rest.slice(8,10)}`;
+          } else {
+            let first = digits[0] || '';
+            if (first === '8') first = '7';
+            if (digits.length <= 1) {
+              return `+${first}`;
+            } else if (digits.length <= 4) {
+              return `+${first} (${digits.slice(1)}`;
+            } else if (digits.length <= 7) {
+              return `+${first} (${digits.slice(1,4)}) ${digits.slice(4)}`;
+            } else if (digits.length <= 9) {
+              return `+${first} (${digits.slice(1,4)}) ${digits.slice(4,7)}-${digits.slice(7)}`;
+            } else {
+              return `+${first} (${digits.slice(1,4)}) ${digits.slice(4,7)}-${digits.slice(7,9)}-${digits.slice(9,11)}`;
+            }
+          }
         };
 
         const formatPhoneForSave = (phone) => {
           if (!phone) return '';
-          const digits = phone.replace(/[^\d]/g, '');
+          let digits = phone.replace(/[^\d]/g, '');
           if (digits.length === 11) {
+            if (digits[0] === '8') {
+              digits = '7' + digits.substring(1);
+            }
             return digits;
           }
           return phone;
@@ -270,25 +314,7 @@ export class Profile {
         phoneInput.addEventListener('input', (e) => {
           const cursorPos = e.target.selectionStart;
           const rawValue = e.target.value;
-          const digits = rawValue.replace(/[^\d]/g, '');
-          
-          let formatted = rawValue;
-          if (digits.length <= 11) {
-            if (digits.length === 0) {
-              formatted = '';
-            } else if (digits.length <= 1) {
-              formatted = `+${digits}`;
-            } else if (digits.length <= 4) {
-              formatted = `+${digits[0]} (${digits.slice(1)}`;
-            } else if (digits.length <= 7) {
-              formatted = `+${digits[0]} (${digits.slice(1, 4)}) ${digits.slice(4)}`;
-            } else if (digits.length <= 9) {
-              formatted = `+${digits[0]} (${digits.slice(1, 4)}) ${digits.slice(4, 7)}-${digits.slice(7)}`;
-            } else {
-              formatted = `+${digits[0]} (${digits.slice(1, 4)}) ${digits.slice(4, 7)}-${digits.slice(7, 9)}-${digits.slice(9, 11)}`;
-            }
-          }
-          
+          const formatted = formatPhoneForDisplay(rawValue);
           if (formatted !== rawValue) {
             phoneInput.value = formatted;
             const newPos = cursorPos + (formatted.length - rawValue.length);
@@ -299,16 +325,16 @@ export class Profile {
 
         phoneInput.addEventListener('blur', () => {
           if (phoneInput.value && !validatePhone(phoneInput.value)) {
-            showPhoneError('Номер телефона должен начинаться с 7 или 8 и содержать 11 цифр');
+            showPhoneError('Номер должен быть в формате +7 (XXX) XXX-XX-XX');
           } else {
             clearPhoneError();
           }
         });
-        
+
         uploadBtn.addEventListener('click', () => {
           avatarInput.click();
         });
-        
+
         avatarInput.addEventListener('change', (e) => {
           const file = e.target.files[0];
           if (file) {
@@ -321,25 +347,25 @@ export class Profile {
             reader.readAsDataURL(file);
           }
         });
-        
+
         privacyBtn.addEventListener('click', () => {
           newPrivacy = !newPrivacy;
           privacyBtn.innerHTML = `<i class="fas ${newPrivacy ? 'fa-lock' : 'fa-globe'}"></i> ${newPrivacy ? 'Приватный аккаунт' : 'Публичный аккаунт'}`;
         });
-        
+
         const closeModal = () => modal.remove();
-        
+
         saveBtn.addEventListener('click', () => {
           let phoneValid = true;
           if (phoneInput.value && !validatePhone(phoneInput.value)) {
-            showPhoneError('Номер телефона должен начинаться с 7 или 8 и содержать 11 цифр');
+            showPhoneError('Номер должен быть в формате +7 (XXX) XXX-XX-XX');
             phoneValid = false;
           }
-          
+
           if (!phoneValid) return;
-          
-          updateUserProfile(user.id, { 
-            avatar: newAvatar, 
+
+          updateUserProfile(user.id, {
+            avatar: newAvatar,
             bio: bioTextarea.value,
             phone: formatPhoneForSave(phoneInput.value),
             city: cityInput.value,
@@ -352,11 +378,10 @@ export class Profile {
           if (newPrivacy !== user.isPrivate) {
             togglePrivacy();
           }
-          showToast('Профиль обновлён');
           modal.remove();
           this.render(container);
         });
-        
+
         closeBtn.addEventListener('click', closeModal);
         cancelBtn.addEventListener('click', closeModal);
         modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
@@ -379,10 +404,9 @@ export class Profile {
 
   showUsersList(title, usersList) {
     if (!usersList || usersList.length === 0) {
-      showToast('Нет пользователей для отображения');
       return;
     }
-    
+
     const modal = document.createElement('div');
     modal.className = 'modal users-list-modal';
     modal.style.display = 'flex';
@@ -405,11 +429,11 @@ export class Profile {
         </div>
       </div>
     `;
-    
+
     document.body.appendChild(modal);
     const closeBtn = modal.querySelector('.modal-close');
     closeBtn.addEventListener('click', () => modal.remove());
-    
+
     modal.querySelectorAll('.user-list-item').forEach(item => {
       item.addEventListener('click', () => {
         const userId = parseInt(item.dataset.userid);
@@ -417,28 +441,9 @@ export class Profile {
         if (this.onOpenProfile) this.onOpenProfile(userId);
       });
     });
-    
+
     modal.addEventListener('click', (e) => {
       if (e.target === modal) modal.remove();
     });
   }
-}
-
-function showToast(message) {
-  const existingToast = document.querySelector('.custom-toast');
-  if (existingToast) existingToast.remove();
-  const toast = document.createElement('div');
-  toast.className = 'custom-toast';
-  toast.innerHTML = `
-    <div class="toast-content">
-      <i class="fas fa-check-circle"></i>
-      <span>${message}</span>
-    </div>
-  `;
-  document.body.appendChild(toast);
-  setTimeout(() => toast.classList.add('show'), 10);
-  setTimeout(() => {
-    toast.classList.remove('show');
-    setTimeout(() => toast.remove(), 300);
-  }, 3000);
 }

@@ -1,4 +1,4 @@
-import { getUsers, getCurrentUser, followUser, unfollowUser, isFollowing } from '../data/store.js';
+import { getUsers, getCurrentUser, followUser, unfollowUser, isFollowing, getPendingFollowRequests, isFollowAccepted } from '../data/store.js';
 import { getInitials } from '../data/utils.js';
 
 export class SearchUsers {
@@ -19,7 +19,7 @@ export class SearchUsers {
       </div>
       <div id="usersList" class="users-list"></div>
     `;
-    
+
     const backBtn = div.querySelector('#searchBackBtn');
     backBtn.addEventListener('click', (e) => {
       e.preventDefault();
@@ -28,21 +28,36 @@ export class SearchUsers {
         this.onClose();
       }
     });
-    
+
     const searchInput = div.querySelector('#searchUsersInput');
     const usersList = div.querySelector('#usersList');
     const currentUser = getCurrentUser();
 
     const renderUsers = (query) => {
       const allUsers = getUsers();
-      let filtered = allUsers.filter(u => 
+      let filtered = allUsers.filter(u =>
         u.name.toLowerCase().includes(query) || u.username.toLowerCase().includes(query)
       );
       if (currentUser) {
         filtered = filtered.filter(u => u.id !== currentUser.id);
       }
       usersList.innerHTML = filtered.map(user => {
-        const followed = currentUser ? isFollowing(currentUser.id, user.id) : false;
+        let buttonHtml = '';
+        if (currentUser) {
+          const isFollowed = isFollowing(currentUser.id, user.id);
+          const isAccepted = isFollowAccepted(currentUser.id, user.id);
+          const pendingRequests = getPendingFollowRequests(user.id);
+          const hasPending = pendingRequests.some(r => r.followerId === currentUser.id);
+          if (isFollowed && isAccepted) {
+            buttonHtml = `<button class="follow-btn following" data-userid="${user.id}">Отписаться</button>`;
+          } else if (isFollowed && !isAccepted) {
+            buttonHtml = `<button class="follow-btn pending" data-userid="${user.id}" disabled>Ожидает подтверждения</button>`;
+          } else if (hasPending) {
+            buttonHtml = `<button class="follow-btn pending" data-userid="${user.id}" disabled>Запрос отправлен</button>`;
+          } else {
+            buttonHtml = `<button class="follow-btn" data-userid="${user.id}">Подписаться</button>`;
+          }
+        }
         return `
           <div class="user-card" data-userid="${user.id}">
             <div class="user-avatar" style="background-image: url(${user.avatar}); background-size: cover; background-position: center;">
@@ -51,13 +66,14 @@ export class SearchUsers {
             <div class="user-info">
               <div class="user-name">${user.name}</div>
               <div class="user-username">@${user.username}</div>
+              ${user.isPrivate ? '<div class="private-badge">🔒 Приватный</div>' : ''}
               <div class="user-bio">${user.bio ? user.bio.substring(0, 60) + (user.bio.length > 60 ? '...' : '') : ''}</div>
             </div>
-            ${currentUser ? `<button class="follow-btn ${followed ? 'following' : ''}" data-userid="${user.id}">${followed ? 'Отписаться' : 'Подписаться'}</button>` : ''}
+            ${buttonHtml}
           </div>
         `;
       }).join('');
-      
+
       usersList.querySelectorAll('.user-card').forEach(card => {
         card.addEventListener('click', (e) => {
           if (e.target.classList.contains('follow-btn')) return;
@@ -65,17 +81,15 @@ export class SearchUsers {
           if (this.onOpenProfile) this.onOpenProfile(userId);
         });
       });
-      
-      usersList.querySelectorAll('.follow-btn').forEach(btn => {
+
+      usersList.querySelectorAll('.follow-btn:not(.pending)').forEach(btn => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
           const userId = parseInt(btn.dataset.userid);
           if (btn.classList.contains('following')) {
             unfollowUser(currentUser.id, userId);
-            showToast('Вы отписались от пользователя');
           } else {
             followUser(currentUser.id, userId);
-            showToast('Вы подписались на пользователя');
           }
           renderUsers(searchInput.value.toLowerCase());
         });
@@ -88,23 +102,4 @@ export class SearchUsers {
     container.appendChild(div);
     return div;
   }
-}
-
-function showToast(message) {
-  const existingToast = document.querySelector('.custom-toast');
-  if (existingToast) existingToast.remove();
-  const toast = document.createElement('div');
-  toast.className = 'custom-toast';
-  toast.innerHTML = `
-    <div class="toast-content">
-      <i class="fas fa-check-circle"></i>
-      <span>${message}</span>
-    </div>
-  `;
-  document.body.appendChild(toast);
-  setTimeout(() => toast.classList.add('show'), 10);
-  setTimeout(() => {
-    toast.classList.remove('show');
-    setTimeout(() => toast.remove(), 300);
-  }, 3000);
 }
